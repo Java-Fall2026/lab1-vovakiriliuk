@@ -5,7 +5,7 @@ import ua.realestate.util.RealEstateUtils;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public class LeaseContract {
+public class LeaseContract implements Comparable<LeaseContract> {
 
     private final String contractNumber;
     private final Property property;
@@ -77,6 +77,12 @@ public class LeaseContract {
 
     public ContractStatus getStatus() {
         return status;
+    }
+
+    @Override
+    public int compareTo(LeaseContract other) {
+        Objects.requireNonNull(other, "Cannot compare LeaseContract to null");
+        return this.contractNumber.compareTo(other.contractNumber);
     }
 
     @Override

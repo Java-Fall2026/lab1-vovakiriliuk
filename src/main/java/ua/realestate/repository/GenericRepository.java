@@ -6,10 +6,12 @@ import ua.realestate.exception.DuplicateIdentityException;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class GenericRepository<T> {
 
@@ -108,6 +110,47 @@ public class GenericRepository<T> {
 
     public List<T> findAll() {
         return new ArrayList<>(storage.values());
+    }
+
+    /**
+     * Returns all items sorted according to the provided comparator.
+     */
+    public List<T> findAllSorted(Comparator<T> comparator) {
+        if (comparator == null) {
+            log.error("Comparator cannot be null in repository '{}'", name);
+            throw new IllegalArgumentException("Comparator cannot be null in repository '" + name + "'");
+        }
+        List<T> result = storage.values().stream()
+                .sorted(comparator)
+                .toList();
+        log.info("Sorted repository '{}' by custom comparator, returned {} items", name, result.size());
+        return result;
+    }
+
+    /**
+     * Returns all items sorted by their extracted identity in the specified order.
+     */
+    public List<T> findAllSortedByIdentity(SortOrder order) {
+        if (order == null) {
+            log.error("SortOrder cannot be null in repository '{}'", name);
+            throw new IllegalArgumentException("SortOrder cannot be null in repository '" + name + "'");
+        }
+        Comparator<T> comparator = Comparator.comparing(extractor::identityOf);
+        if (order == SortOrder.DESC) {
+            comparator = comparator.reversed();
+        }
+        List<T> result = storage.values().stream()
+                .sorted(comparator)
+                .toList();
+        log.info("Sorted repository '{}' by identity ({}), returned {} items", name, order, result.size());
+        return result;
+    }
+
+    /**
+     * Returns a sequential stream over the items currently stored in this repository.
+     */
+    public Stream<T> stream() {
+        return storage.values().stream();
     }
 
     public int size() {
