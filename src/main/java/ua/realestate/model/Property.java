@@ -4,7 +4,7 @@ import ua.realestate.util.RealEstateUtils;
 
 import java.util.Objects;
 
-public class Property {
+public class Property implements Comparable<Property> {
 
     private final String cadastralNumber;
     private final String address;
@@ -47,6 +47,12 @@ public class Property {
 
     public double getMonthlyRent() {
         return monthlyRent;
+    }
+
+    @Override
+    public int compareTo(Property other) {
+        Objects.requireNonNull(other, "Cannot compare Property to null");
+        return this.cadastralNumber.compareTo(other.cadastralNumber);
     }
 
     @Override
