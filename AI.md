@@ -47,12 +47,17 @@ AI запропонував створити два окремі класи `Jso
 
 ## Лабораторна робота №7
 
-### Якщо ви не користувалися AI
+### Якщо ви користувалися AI
 
-Показав AI своє рішення щодо атомарності операцій у `GenericRepository<T>` на базі `ConcurrentHashMap` (`putIfAbsent` для `POST` і `replace` для `PUT`) та єдиного `ErrorHandlingFilter` для перетворення виключень у `ApiError`.
+Ключовий промпт, переданий AI:
+«Подивись на `GenericRepository` і `PropertyServlet` та допоможи реалізувати метод обробки фільтрів і помилок у сервлетах для Jetty 12 із поверненням `ApiError`».
 
-**З чим у його відповіді погоджуюсь:**
-AI слушно підтвердив, що використання `putIfAbsent` замість пари `containsKey` + `put` повністю усуває race condition при одночасних `POST`-запитах з однією `identity`, гарантуючи рівно один `201 Created` і один `409 Conflict`. Також правильним було зауваження, що `RequestLoggingFilter` має стояти перед `ErrorHandlingFilter` у ланцюжку фільтрів, щоб у лог потрапляв фінальний HTTP-статус відповіді, сформований обробником помилок.
+Що AI зробив неправильно:
+1. У запропонованому `ApiError` AI повернув список рядків `details` і поле `timestamp` замість поля `violations` зі списком об'єктів `{field, message}`.
+2. Для фільтрації у методі `queryCollection` AI написав звичайний `stream().filter(...)` замість виклику готових методів пошуку з `PropertyRepository` (`findByTypeAndMaxRent`, `findByMonthlyRentBetween`, `findByAddressContaining`) і перетину їхніх результатів.
+3. У `ErrorHandlingFilter` AI перехоплював `Exception` замість `Throwable` і мапив `IllegalArgumentException` на статус 400 із текстом `e.getMessage()`, а також не врахував запасний сервлет на `"/"` для 404 у форматі `ApiError`.
 
-**З чим не погоджуюсь і чому:**
-AI запропонував додати `ReentrantReadWriteLock` навколо методів сервлетів або репозиторію замість використання неблокуючих атомарних методів `ConcurrentHashMap`. Не погоджуюсь із цим: явне блокування на рівні сервлета серіалізує всі запити й погіршує пропускну здатність, тоді як `ConcurrentHashMap` забезпечує потокобезпечність на рівні бакетів без глобального блокування читань.
+Що виправлено самостійно:
+- Приведено `ApiError` до структури `{status, error, message, path, violations}` із `record FieldViolation(field, message)`.
+- Переписано фільтрацію в сервлетах через виклик методів пошуку з ЛР5 та перетин множин зі збереженням сортування з `Map<String, Comparator<T>>`.
+- Додано перехоплення `Throwable` в `ErrorHandlingFilter`, повернення 500 для `IllegalArgumentException` із власним українським повідомленням та `NotFoundServlet` на `"/"`.

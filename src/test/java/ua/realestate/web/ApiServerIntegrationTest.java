@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -135,7 +136,25 @@ class ApiServerIntegrationTest {
 
         HttpResponse<String> missing = send("GET", "/api/properties/9999999999:99:999:9999", null, null);
         assertEquals(404, missing.statusCode());
-        assertEquals(404, objectMapper.readTree(missing.body()).get("status").asInt());
+        JsonNode error = objectMapper.readTree(missing.body());
+        assertEquals(404, error.get("status").asInt());
+        assertEquals("/api/properties/9999999999:99:999:9999", error.get("path").asText());
+        assertTrue(error.has("violations"));
+        assertFalse(error.has("timestamp"));
+        assertFalse(error.has("details"));
+    }
+
+    @Test
+    @DisplayName("GET /api/unknown returns 404 in ApiError JSON format via fallback servlet")
+    void shouldReturnApiError404ForUnknownRoute() throws Exception {
+        HttpResponse<String> response = send("GET", "/api/unknown", null, null);
+
+        assertEquals(404, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElse("").contains("application/json"));
+        JsonNode error = objectMapper.readTree(response.body());
+        assertEquals(404, error.get("status").asInt());
+        assertEquals("/api/unknown", error.get("path").asText());
+        assertTrue(error.get("violations").isArray());
     }
 
     @Test
@@ -182,7 +201,7 @@ class ApiServerIntegrationTest {
     }
 
     @Test
-    @DisplayName("POST with invalid fields returns 400 ApiError containing all validation violations")
+    @DisplayName("POST with invalid fields returns 400 ApiError containing structured violations")
     void shouldReturn400WithAllValidationViolations() throws Exception {
         String invalidJson = """
                 {
@@ -203,7 +222,10 @@ class ApiServerIntegrationTest {
         assertEquals(400, response.statusCode());
         JsonNode error = objectMapper.readTree(response.body());
         assertEquals(400, error.get("status").asInt());
-        assertTrue(error.get("details").size() >= 6);
+        JsonNode violations = error.get("violations");
+        assertTrue(violations.size() >= 6);
+        assertTrue(violations.get(0).has("field"));
+        assertTrue(violations.get(0).has("message"));
     }
 
     @Test
@@ -234,9 +256,9 @@ class ApiServerIntegrationTest {
         HttpResponse<String> response = send("POST", "/api/contracts", invalidContract, "application/json");
 
         assertEquals(400, response.statusCode());
-        JsonNode details = objectMapper.readTree(response.body()).get("details");
-        assertEquals(1, details.size());
-        assertTrue(details.get(0).asText().contains("endDate"));
+        JsonNode violations = objectMapper.readTree(response.body()).get("violations");
+        assertEquals(1, violations.size());
+        assertEquals("endDate", violations.get(0).get("field").asText());
     }
 
     @Test
@@ -251,12 +273,14 @@ class ApiServerIntegrationTest {
     }
 
     @Test
-    @DisplayName("POST with broken JSON returns 400 Bad Request")
+    @DisplayName("POST with broken JSON returns 400 Bad Request with Ukrainian message")
     void shouldReturn400OnBrokenJson() throws Exception {
         HttpResponse<String> response = send("POST", "/api/properties", "{ \"cadastralNumber\": \"broken", "application/json");
 
         assertEquals(400, response.statusCode());
-        assertEquals(400, objectMapper.readTree(response.body()).get("status").asInt());
+        JsonNode error = objectMapper.readTree(response.body());
+        assertEquals(400, error.get("status").asInt());
+        assertEquals("Некоректний формат JSON у тілі запиту", error.get("message").asText());
     }
 
     @Test
@@ -271,20 +295,25 @@ class ApiServerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Unsupported HTTP method returns 405 Method Not Allowed in ApiError format")
-    void shouldReturn405OnUnsupportedMethod() throws Exception {
-        HttpResponse<String> response = send("PATCH", "/api/properties/8000000000:01:001:0001", "{}", "application/json");
+    @DisplayName("Unsupported HTTP method and PUT/DELETE on /stats return 405 Method Not Allowed")
+    void shouldReturn405OnUnsupportedMethodAndStats() throws Exception {
+        HttpResponse<String> patch = send("PATCH", "/api/properties/8000000000:01:001:0001", "{}", "application/json");
+        assertEquals(405, patch.statusCode());
+        assertEquals(405, objectMapper.readTree(patch.body()).get("status").asInt());
 
-        assertEquals(405, response.statusCode());
-        assertEquals(405, objectMapper.readTree(response.body()).get("status").asInt());
+        HttpResponse<String> deletePropStats = send("DELETE", "/api/properties/stats", null, null);
+        assertEquals(405, deletePropStats.statusCode());
+
+        HttpResponse<String> putContractStats = send("PUT", "/api/contracts/stats", "{}", "application/json");
+        assertEquals(405, putContractStats.statusCode());
     }
 
     @Test
-    @DisplayName("GET collection supports sorting, filtering, pagination, stats, and rejects invalid params with 400")
+    @DisplayName("GET collection supports sorting, repository filters, pagination, stats, and rejects invalid params with 400")
     void shouldSupportSortingFilteringPaginationAndStats() throws Exception {
         HttpResponse<String> filtered = send(
                 "GET",
-                "/api/properties?type=APARTMENT&minRent=18000&sort=monthlyRent&order=DESC&limit=1&offset=0",
+                "/api/properties?type=APARTMENT&minRent=18000&address=Київ&sort=monthlyRent&order=DESC&limit=1&offset=0",
                 null,
                 null
         );

@@ -5,10 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
-import ua.realestate.storage.JacksonConfig;
 import ua.realestate.web.exception.BadRequestException;
 import ua.realestate.web.exception.UnsupportedMediaTypeException;
 import ua.realestate.web.exception.ValidationException;
@@ -25,15 +22,8 @@ public class JsonSupport {
     private final ObjectMapper objectMapper;
     private final Validator validator;
 
-    public JsonSupport() {
-        this.objectMapper = JacksonConfig.createJsonMapper();
-        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
-            this.validator = factory.getValidator();
-        }
-    }
-
-    public JsonSupport(Validator validator) {
-        this.objectMapper = JacksonConfig.createJsonMapper();
+    public JsonSupport(ObjectMapper objectMapper, Validator validator) {
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
         this.validator = Objects.requireNonNull(validator, "validator must not be null");
     }
 
@@ -50,7 +40,7 @@ public class JsonSupport {
         try {
             value = objectMapper.readValue(req.getInputStream(), type);
         } catch (JsonProcessingException e) {
-            throw new BadRequestException("Некоректний JSON: " + e.getOriginalMessage());
+            throw new BadRequestException("Некоректний формат JSON у тілі запиту");
         }
 
         if (value == null) {
@@ -59,12 +49,12 @@ public class JsonSupport {
 
         Set<ConstraintViolation<T>> violations = validator.validate(value);
         if (!violations.isEmpty()) {
-            List<String> details = violations.stream()
+            List<FieldViolation> fieldViolations = violations.stream()
                     .sorted(Comparator.comparing((ConstraintViolation<T> v) -> v.getPropertyPath().toString())
                             .thenComparing(ConstraintViolation::getMessage))
-                    .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                    .map(v -> new FieldViolation(v.getPropertyPath().toString(), v.getMessage()))
                     .toList();
-            throw new ValidationException("Помилка валідації запиту", details);
+            throw new ValidationException("Помилка валідації запиту", fieldViolations);
         }
 
         return value;

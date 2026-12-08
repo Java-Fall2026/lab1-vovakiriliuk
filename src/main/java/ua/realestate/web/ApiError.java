@@ -1,17 +1,15 @@
 package ua.realestate.web;
 
-import java.time.Instant;
 import java.util.List;
 
 public record ApiError(
         int status,
         String error,
         String message,
-        List<String> details,
         String path,
-        Instant timestamp
+        List<FieldViolation> violations
 ) {
     public ApiError {
-        details = details != null ? List.copyOf(details) : List.of();
+        violations = violations != null ? List.copyOf(violations) : List.of();
     }
 }

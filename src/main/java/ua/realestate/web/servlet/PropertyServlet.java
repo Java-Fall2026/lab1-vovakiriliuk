@@ -16,6 +16,7 @@ import ua.realestate.web.exception.MethodNotAllowedException;
 
 import java.io.IOException;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +28,16 @@ public class PropertyServlet extends HttpServlet {
 
     private static final Set<String> ALLOWED_PARAMS = Set.of(
             "sort", "order", "type", "minRent", "maxRent", "address", "limit", "offset"
+    );
+
+    private static final Map<String, Comparator<Property>> SORT_COMPARATORS = Map.of(
+            "cadastralNumber", Comparator.comparing(Property::getCadastralNumber),
+            "monthlyRent", Comparator.comparingDouble(Property::getMonthlyRent)
+                    .thenComparing(Property::getCadastralNumber),
+            "type", Comparator.comparing(Property::getType)
+                    .thenComparing(Property::getCadastralNumber),
+            "address", Comparator.comparing(Property::getAddress, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(Property::getCadastralNumber)
     );
 
     private final PropertyRepository repository;
@@ -42,6 +53,9 @@ public class PropertyServlet extends HttpServlet {
         String method = req.getMethod();
         if (!Set.of("GET", "POST", "PUT", "DELETE").contains(method)) {
             throw new MethodNotAllowedException("Метод " + method + " не підтримується");
+        }
+        if ("/stats".equals(req.getPathInfo()) && !"GET".equals(method)) {
+            throw new MethodNotAllowedException("Метод " + method + " не підтримується для /stats");
         }
         super.service(req, resp);
     }
@@ -123,22 +137,41 @@ public class PropertyServlet extends HttpServlet {
         }
 
         String addressParam = req.getParameter("address");
-        String addressNeedle = addressParam != null && !addressParam.isBlank()
-                ? addressParam.trim().toLowerCase(Locale.ROOT)
-                : null;
+        String addressQuery = addressParam != null && !addressParam.isBlank() ? addressParam.trim() : null;
 
         Comparator<Property> comparator = buildComparator(req.getParameter("sort"), QueryParams.parseSortOrder(req.getParameter("order")));
         int offset = QueryParams.parseNonNegativeInt(req.getParameter("offset"), "offset", 0);
         int limit = QueryParams.parsePositiveInt(req.getParameter("limit"), "limit", 100);
 
-        List<Property> filtered = repository.findAllSorted(comparator).stream()
-                .filter(p -> typeFilter == null || p.getType() == typeFilter)
-                .filter(p -> minRent == null || p.getMonthlyRent() >= minRent)
-                .filter(p -> maxRent == null || p.getMonthlyRent() <= maxRent)
-                .filter(p -> addressNeedle == null || p.getAddress().toLowerCase(Locale.ROOT).contains(addressNeedle))
-                .toList();
+        Set<Property> allowed = null;
+        if (typeFilter != null) {
+            double upperRent = maxRent != null ? maxRent : Double.MAX_VALUE;
+            allowed = intersect(allowed, repository.findByTypeAndMaxRent(typeFilter, upperRent));
+        }
+        if (minRent != null || maxRent != null) {
+            double lower = minRent != null ? minRent : 0.0;
+            double upper = maxRent != null ? maxRent : Double.MAX_VALUE;
+            allowed = intersect(allowed, repository.findByMonthlyRentBetween(lower, upper));
+        }
+        if (addressQuery != null) {
+            allowed = intersect(allowed, repository.findByAddressContaining(addressQuery));
+        }
+
+        List<Property> sorted = repository.findAllSorted(comparator);
+        List<Property> filtered = allowed == null
+                ? sorted
+                : sorted.stream().filter(allowed::contains).toList();
 
         return QueryParams.paginate(filtered, offset, limit);
+    }
+
+    private Set<Property> intersect(Set<Property> current, List<Property> matches) {
+        Set<Property> matchSet = new HashSet<>(matches);
+        if (current == null) {
+            return matchSet;
+        }
+        current.retainAll(matchSet);
+        return current;
     }
 
     private PropertyType parsePropertyType(String value) {
@@ -154,16 +187,10 @@ public class PropertyServlet extends HttpServlet {
 
     private Comparator<Property> buildComparator(String sortParam, SortOrder order) {
         String sortKey = sortParam == null || sortParam.isBlank() ? "cadastralNumber" : sortParam.trim();
-        Comparator<Property> comparator = switch (sortKey) {
-            case "cadastralNumber" -> Comparator.comparing(Property::getCadastralNumber);
-            case "monthlyRent" -> Comparator.comparingDouble(Property::getMonthlyRent)
-                    .thenComparing(Property::getCadastralNumber);
-            case "type" -> Comparator.comparing(Property::getType)
-                    .thenComparing(Property::getCadastralNumber);
-            case "address" -> Comparator.comparing(Property::getAddress, String.CASE_INSENSITIVE_ORDER)
-                    .thenComparing(Property::getCadastralNumber);
-            default -> throw new BadRequestException("Невалідне поле сортування sort: " + sortParam);
-        };
+        Comparator<Property> comparator = SORT_COMPARATORS.get(sortKey);
+        if (comparator == null) {
+            throw new BadRequestException("Невалідне поле сортування sort: " + sortParam);
+        }
         return order == SortOrder.DESC ? comparator.reversed() : comparator;
     }
 }

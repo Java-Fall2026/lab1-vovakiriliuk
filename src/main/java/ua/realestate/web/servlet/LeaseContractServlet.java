@@ -15,7 +15,9 @@ import ua.realestate.web.exception.EntityNotFoundException;
 import ua.realestate.web.exception.MethodNotAllowedException;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +29,16 @@ public class LeaseContractServlet extends HttpServlet {
 
     private static final Set<String> ALLOWED_PARAMS = Set.of(
             "sort", "order", "status", "minDeposit", "tenant", "limit", "offset"
+    );
+
+    private static final Map<String, Comparator<LeaseContract>> SORT_COMPARATORS = Map.of(
+            "contractNumber", Comparator.comparing(LeaseContract::getContractNumber),
+            "depositAmount", Comparator.comparingDouble(LeaseContract::getDepositAmount)
+                    .thenComparing(LeaseContract::getContractNumber),
+            "startDate", Comparator.comparing(LeaseContract::getStartDate)
+                    .thenComparing(LeaseContract::getContractNumber),
+            "endDate", Comparator.comparing(LeaseContract::getEndDate)
+                    .thenComparing(LeaseContract::getContractNumber)
     );
 
     private final LeaseContractRepository repository;
@@ -42,6 +54,9 @@ public class LeaseContractServlet extends HttpServlet {
         String method = req.getMethod();
         if (!Set.of("GET", "POST", "PUT", "DELETE").contains(method)) {
             throw new MethodNotAllowedException("Метод " + method + " не підтримується");
+        }
+        if ("/stats".equals(req.getPathInfo()) && !"GET".equals(method)) {
+            throw new MethodNotAllowedException("Метод " + method + " не підтримується для /stats");
         }
         super.service(req, resp);
     }
@@ -117,21 +132,42 @@ public class LeaseContractServlet extends HttpServlet {
                 : null;
 
         String tenantParam = req.getParameter("tenant");
-        String tenantNeedle = tenantParam != null && !tenantParam.isBlank()
-                ? tenantParam.trim().toLowerCase(Locale.ROOT)
-                : null;
+        String tenantQuery = tenantParam != null && !tenantParam.isBlank() ? tenantParam.trim() : null;
 
         Comparator<LeaseContract> comparator = buildComparator(req.getParameter("sort"), QueryParams.parseSortOrder(req.getParameter("order")));
         int offset = QueryParams.parseNonNegativeInt(req.getParameter("offset"), "offset", 0);
         int limit = QueryParams.parsePositiveInt(req.getParameter("limit"), "limit", 100);
 
-        List<LeaseContract> filtered = repository.findAllSorted(comparator).stream()
-                .filter(c -> statusFilter == null || c.getStatus() == statusFilter)
-                .filter(c -> minDeposit == null || c.getDepositAmount() >= minDeposit)
-                .filter(c -> tenantNeedle == null || c.getTenantName().toLowerCase(Locale.ROOT).contains(tenantNeedle))
-                .toList();
+        Set<LeaseContract> allowed = null;
+        if (statusFilter != null) {
+            double minDep = minDeposit != null ? minDeposit : 0.0;
+            allowed = intersect(allowed, repository.findByStatusAndMinDeposit(statusFilter, minDep));
+        } else if (minDeposit != null) {
+            List<LeaseContract> byDeposit = new ArrayList<>();
+            for (ContractStatus status : ContractStatus.values()) {
+                byDeposit.addAll(repository.findByStatusAndMinDeposit(status, minDeposit));
+            }
+            allowed = intersect(allowed, byDeposit);
+        }
+        if (tenantQuery != null) {
+            allowed = intersect(allowed, repository.findByTenantNameContaining(tenantQuery));
+        }
+
+        List<LeaseContract> sorted = repository.findAllSorted(comparator);
+        List<LeaseContract> filtered = allowed == null
+                ? sorted
+                : sorted.stream().filter(allowed::contains).toList();
 
         return QueryParams.paginate(filtered, offset, limit);
+    }
+
+    private Set<LeaseContract> intersect(Set<LeaseContract> current, List<LeaseContract> matches) {
+        Set<LeaseContract> matchSet = new HashSet<>(matches);
+        if (current == null) {
+            return matchSet;
+        }
+        current.retainAll(matchSet);
+        return current;
     }
 
     private ContractStatus parseStatus(String value) {
@@ -147,16 +183,10 @@ public class LeaseContractServlet extends HttpServlet {
 
     private Comparator<LeaseContract> buildComparator(String sortParam, SortOrder order) {
         String sortKey = sortParam == null || sortParam.isBlank() ? "contractNumber" : sortParam.trim();
-        Comparator<LeaseContract> comparator = switch (sortKey) {
-            case "contractNumber" -> Comparator.comparing(LeaseContract::getContractNumber);
-            case "depositAmount" -> Comparator.comparingDouble(LeaseContract::getDepositAmount)
-                    .thenComparing(LeaseContract::getContractNumber);
-            case "startDate" -> Comparator.comparing(LeaseContract::getStartDate)
-                    .thenComparing(LeaseContract::getContractNumber);
-            case "endDate" -> Comparator.comparing(LeaseContract::getEndDate)
-                    .thenComparing(LeaseContract::getContractNumber);
-            default -> throw new BadRequestException("Невалідне поле сортування sort: " + sortParam);
-        };
+        Comparator<LeaseContract> comparator = SORT_COMPARATORS.get(sortKey);
+        if (comparator == null) {
+            throw new BadRequestException("Невалідне поле сортування sort: " + sortParam);
+        }
         return order == SortOrder.DESC ? comparator.reversed() : comparator;
     }
 }

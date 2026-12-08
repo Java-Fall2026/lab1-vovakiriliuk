@@ -1,17 +1,18 @@
 @baseUrl = http://localhost:8080
 
+### 1. Отримати всі об'єкти нерухомості (200 OK)
 GET {{baseUrl}}/api/properties
 
-###
+### 2. Фільтрація, сортування та пагінація об'єктів нерухомості (200 OK)
 GET {{baseUrl}}/api/properties?type=APARTMENT&minRent=15000&maxRent=30000&sort=monthlyRent&order=DESC&limit=5&offset=0
 
-###
+### 3. Агрегація та статистика об'єктів нерухомості (200 OK)
 GET {{baseUrl}}/api/properties/stats
 
-###
+### 4. Отримати об'єкт нерухомості за кадастровим номером (200 OK)
 GET {{baseUrl}}/api/properties/8000000000:01:001:0001
 
-###
+### 5. Створити новий об'єкт нерухомості (201 Created + Location)
 POST {{baseUrl}}/api/properties
 Content-Type: application/json
 
@@ -27,7 +28,7 @@ Content-Type: application/json
   "monthlyRent": 31000.0
 }
 
-###
+### 6. Оновити об'єкт нерухомості (200 OK)
 PUT {{baseUrl}}/api/properties/8000000000:01:001:0099
 Content-Type: application/json
 
@@ -43,22 +44,22 @@ Content-Type: application/json
   "monthlyRent": 33000.0
 }
 
-###
+### 7. Видалити об'єкт нерухомості (204 No Content)
 DELETE {{baseUrl}}/api/properties/8000000000:01:001:0099
 
-###
+### 8. Отримати всі договори оренди (200 OK)
 GET {{baseUrl}}/api/contracts
 
-###
+### 9. Фільтрація, сортування та пагінація договорів оренди (200 OK)
 GET {{baseUrl}}/api/contracts?status=ACTIVE&minDeposit=20000&sort=depositAmount&order=DESC&limit=5&offset=0
 
-###
+### 10. Агрегація та статистика договорів оренди (200 OK)
 GET {{baseUrl}}/api/contracts/stats
 
-###
+### 11. Отримати договір оренди за номером (200 OK)
 GET {{baseUrl}}/api/contracts/CNT-001
 
-###
+### 12. Створити новий договір оренди (201 Created + Location)
 POST {{baseUrl}}/api/contracts
 Content-Type: application/json
 
@@ -82,7 +83,7 @@ Content-Type: application/json
   "status": "ACTIVE"
 }
 
-###
+### 13. Оновити договір оренди (200 OK)
 PUT {{baseUrl}}/api/contracts/CNT-099
 Content-Type: application/json
 
@@ -106,10 +107,10 @@ Content-Type: application/json
   "status": "ACTIVE"
 }
 
-###
+### 14. Видалити договір оренди (204 No Content)
 DELETE {{baseUrl}}/api/contracts/CNT-099
 
-###
+### 15. Помилка валідації полів (400 Bad Request)
 POST {{baseUrl}}/api/properties
 Content-Type: application/json
 
@@ -125,25 +126,37 @@ Content-Type: application/json
   "monthlyRent": -100.0
 }
 
-###
+### 16. Синтаксично битий JSON (400 Bad Request)
 POST {{baseUrl}}/api/properties
 Content-Type: application/json
 
 { "cadastralNumber": "broken_json
 
-###
+### 17. Невідомий query-параметр (400 Bad Request)
 GET {{baseUrl}}/api/properties?unknownParam=123
 
-###
+### 18. Неіснуюча сутність за identity (404 Not Found)
 GET {{baseUrl}}/api/properties/9999999999:99:999:9999
 
-###
+### 19. Невідомий шлях через запасний сервлет (404 Not Found)
+GET {{baseUrl}}/api/unknown
+
+### 20. Непідтримуваний метод PATCH (405 Method Not Allowed)
 PATCH {{baseUrl}}/api/properties/8000000000:01:001:0001
 Content-Type: application/json
 
 {}
 
-###
+### 21. Заборонений POST на шлях з identity (405 Method Not Allowed)
+POST {{baseUrl}}/api/properties/8000000000:01:001:0001
+Content-Type: application/json
+
+{}
+
+### 22. Заборонений DELETE на /stats (405 Method Not Allowed)
+DELETE {{baseUrl}}/api/properties/stats
+
+### 23. Конфлікт дубліката ідентичності (409 Conflict)
 POST {{baseUrl}}/api/properties
 Content-Type: application/json
 
@@ -159,7 +172,7 @@ Content-Type: application/json
   "monthlyRent": 18000.0
 }
 
-###
+### 24. Непідтримуваний Content-Type (415 Unsupported Media Type)
 POST {{baseUrl}}/api/properties
 Content-Type: text/plain
 
