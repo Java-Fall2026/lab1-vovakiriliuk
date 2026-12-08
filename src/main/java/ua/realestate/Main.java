@@ -2,59 +2,89 @@ package ua.realestate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ua.realestate.loader.LandlordLoader;
+import ua.realestate.config.AppConfig;
+import ua.realestate.loader.DataLoader;
+import ua.realestate.loader.LoadResult;
+import ua.realestate.loader.RejectedRecord;
 import ua.realestate.model.Landlord;
+import ua.realestate.model.LeaseContract;
 import ua.realestate.model.Property;
 import ua.realestate.model.PropertyType;
+import ua.realestate.repository.LeaseContractRepository;
+import ua.realestate.repository.PropertyRepository;
+import ua.realestate.storage.FileStorage;
 
+import java.io.IOException;
 import java.nio.file.Path;
-import java.util.List;
 
 public class Main {
 
     private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
-        LandlordLoader loader = new LandlordLoader();
-
-        System.out.println("=== 1. Читання CSV-файлу з коректними та некоректними рядками ===");
-        Path csvPath = Path.of("data", "landlords.csv");
-        List<Landlord> landlords = loader.loadLandlords(csvPath);
-
-        System.out.println("Успішно завантажено орендодавців: " + landlords.size());
-        for (Landlord landlord : landlords) {
-            System.out.println("  - " + landlord);
+        AppConfig config;
+        try {
+            config = AppConfig.fromResource("app.properties");
+        } catch (IOException e) {
+            log.error("Cannot load configuration: {}", e.getMessage(), e);
+            return;
         }
 
-        System.out.println();
-        System.out.println("=== 2. Спроба прочитати відсутній файл (програма не зупиняється) ===");
-        Path missingPath = Path.of("data", "non_existent_landlords.csv");
-        List<Landlord> missingResult = loader.loadLandlords(missingPath);
-        System.out.println("Результат читання відсутнього файлу (кількість): " + missingResult.size());
-        System.out.println("Програма успішно продовжила виконання після спроби відкрити відсутній файл.");
+        Path propertiesPath = config.getRequiredPath("data.properties.path");
+        Path contractsPath = config.getRequiredPath("data.contracts.path");
+        Path brokenPath = config.getRequiredPath("data.broken.path");
+        Path exportPath = config.getRequiredPath("data.properties.export.path");
 
-        System.out.println();
-        System.out.println("=== 3. Некоректне значення в сеттері змінюваного класу та його обробка ===");
-        Landlord defaultLandlord = new Landlord("1234567890", "Іван Іванов", "+380501234567");
-        Property property = new Property(
-            "1234567890:01:001:0001",
-            "вул. Шевченка, 10, Київ",
-            defaultLandlord,
-            PropertyType.APARTMENT,
-            15000.0
-        );
-        System.out.println("Поточна місячна оренда: " + property.getMonthlyRent());
+        FileStorage<Property> propertyStorage = new FileStorage<>(Property.class);
+        FileStorage<LeaseContract> contractStorage = new FileStorage<>(LeaseContract.class);
+        DataLoader dataLoader = new DataLoader();
+
+        PropertyRepository propertyRepository = new PropertyRepository();
+        LeaseContractRepository contractRepository = new LeaseContractRepository();
+
+        log.info("=== 1. Завантаження об'єктів нерухомості з JSON ===");
+        LoadResult propertiesResult = dataLoader.load(propertiesPath, propertyStorage, propertyRepository);
+        printLoadResult("Properties (JSON)", propertiesResult);
+
+        log.info("=== 2. Завантаження договорів оренди з YAML ===");
+        LoadResult contractsResult = dataLoader.load(contractsPath, contractStorage, contractRepository);
+        printLoadResult("LeaseContracts (YAML)", contractsResult);
+
+        log.info("=== 3. Спроба завантаження пошкодженого файлу ===");
+        LoadResult brokenResult = dataLoader.load(brokenPath, propertyStorage, propertyRepository);
+        printLoadResult("Broken JSON", brokenResult);
+
+        log.info("=== 4. Зміна вмісту репозиторію та збереження у новий файл ===");
+        propertyRepository.removeByIdentity("8000000000:01:001:0005");
+        propertyRepository.add(new Property(
+                "8000000000:01:001:0099",
+                "вул. Інститутська, 18, Київ",
+                new Landlord("9988776655", "Ганна Ковальчук", "+380509988776"),
+                PropertyType.APARTMENT,
+                31000.0
+        ));
 
         try {
-            System.out.println("Спроба встановити від'ємну орендну плату (-500.0)...");
-            property.setMonthlyRent(-500.0);
-        } catch (IllegalArgumentException e) {
-            log.warn("Handled invalid setter invocation for monthlyRent: {}", e.getMessage(), e);
-            System.out.println("Перехоплено очікуване виключення: " + e.getMessage());
+            propertyStorage.save(exportPath, propertyRepository.findAll());
+            log.info("Saved {} properties to '{}'", propertyRepository.size(), exportPath);
+        } catch (IOException e) {
+            log.error("Failed to save properties to '{}': {}", exportPath, e.getMessage(), e);
+            return;
         }
-        System.out.println("Місячна оренда після обробки виключення залишилася: " + property.getMonthlyRent());
 
-        System.out.println();
-        System.out.println("=== 4. Демонстрація завершена ===");
+        log.info("=== 5. Повторне завантаження збереженого файлу ===");
+        PropertyRepository reloadedRepository = new PropertyRepository();
+        LoadResult reloadResult = dataLoader.load(exportPath, propertyStorage, reloadedRepository);
+        printLoadResult("Reloaded Properties (JSON)", reloadResult);
+        log.info("Reloaded repository size: {}", reloadedRepository.size());
+    }
+
+    private static void printLoadResult(String label, LoadResult result) {
+        log.info("[{}] Прочитано: {}, Додано: {}, Відкинуто: {}",
+                label, result.readCount(), result.addedCount(), result.rejected().size());
+        for (RejectedRecord r : result.rejected()) {
+            log.warn("[{}] Відкинуто запис #{}: поле='{}', причина='{}'",
+                    label, r.recordNumber(), r.field(), r.message());
+        }
     }
 }
