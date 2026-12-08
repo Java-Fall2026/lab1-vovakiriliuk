@@ -1,0 +1,178 @@
+[
+  {
+    "cadastralNumber": "8000000000:01:001:0001",
+    "address": "вул. Хрещатик, 10, Київ",
+    "landlord": {
+      "taxCode": "1234567890",
+      "fullName": "Іван Петренко",
+      "phone": "+380501112233"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 18000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0002",
+    "address": "пр. Перемоги, 45, Київ",
+    "landlord": {
+      "taxCode": "2345678901",
+      "fullName": "Олена Коваленко",
+      "phone": "+380672223344"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 22000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0003",
+    "address": "вул. Сагайдачного, 12, Київ",
+    "landlord": {
+      "taxCode": "3456789012",
+      "fullName": "Тарас Мельник",
+      "phone": "+380933334455"
+    },
+    "type": "COMMERCIAL",
+    "monthlyRent": 45000.0
+  },
+  {
+    "cadastralNumber": "INVALID-CAD",
+    "address": "вул. Липська, 5, Київ",
+    "landlord": {
+      "taxCode": "4567890123",
+      "fullName": "Марія Бондар",
+      "phone": "+380664445566"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 19500.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0004",
+    "address": "вул. Саксаганського, 33, Київ",
+    "landlord": {
+      "taxCode": "5678901234",
+      "fullName": "Олег Шевченко",
+      "phone": "+380955556677"
+    },
+    "type": "HOUSE",
+    "monthlyRent": 35000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0005",
+    "address": "вул. Антоновича, 72, Київ",
+    "landlord": {
+      "taxCode": "6789012345",
+      "fullName": "Наталія Ткаченко",
+      "phone": "+380996667788"
+    },
+    "type": "GARAGE",
+    "monthlyRent": 4500.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0006",
+    "address": "вул. Жилянська, 55, Київ",
+    "landlord": {
+      "taxCode": "7890123456",
+      "fullName": "Андрій Кравченко",
+      "phone": "+380507778899"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": -5000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0007",
+    "address": "бул. Тараса Шевченка, 20, Київ",
+    "landlord": {
+      "taxCode": "8901234567",
+      "fullName": "Світлана Савченко",
+      "phone": "+380678889900"
+    },
+    "type": "COMMERCIAL",
+    "monthlyRent": 52000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0008",
+    "address": "вул. Велика Васильківська, 88, Київ",
+    "landlord": {
+      "taxCode": "9012345678",
+      "fullName": "Віктор Лисенко",
+      "phone": "+380939990011"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 24000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0009",
+    "address": "Київ",
+    "landlord": {
+      "taxCode": "0123456789",
+      "fullName": "Ірина Гончар",
+      "phone": "+380660001122"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 16000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0010",
+    "address": "вул. Софіївська, 14, Київ",
+    "landlord": {
+      "taxCode": "1122334455",
+      "fullName": "Дмитро Поліщук",
+      "phone": "+380501231234"
+    },
+    "type": "HOUSE",
+    "monthlyRent": 42000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0011",
+    "address": "вул. Рейтарська, 9, Київ",
+    "landlord": {
+      "taxCode": "2233445566",
+      "fullName": "Юлія Романюк",
+      "phone": "+380672342345"
+    },
+    "type": "COMMERCIAL",
+    "monthlyRent": 38000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0012",
+    "address": "вул. Ярославів Вал, 17, Київ",
+    "landlord": {
+      "taxCode": "3344556677",
+      "fullName": "Максим Сидоренко",
+      "phone": "+380933453456"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 27000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0013",
+    "address": "вул. Прорізна, 22, Київ",
+    "landlord": {
+      "taxCode": "4455667788",
+      "fullName": "Оксана Павленко",
+      "phone": "+380664564567"
+    },
+    "type": "GARAGE",
+    "monthlyRent": 5200.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0014",
+    "address": "вул. Пушкінська, 31, Київ",
+    "landlord": {
+      "taxCode": "5566778899",
+      "fullName": "Богдан Марченко",
+      "phone": "+380955675678"
+    },
+    "type": "HOUSE",
+    "monthlyRent": 39000.0
+  },
+  {
+    "cadastralNumber": "8000000000:01:001:0001",
+    "address": "вул. Хрещатик, 10 (дублікат), Київ",
+    "landlord": {
+      "taxCode": "1234567890",
+      "fullName": "Іван Петренко",
+      "phone": "+380501112233"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 18500.0
+  }
+]

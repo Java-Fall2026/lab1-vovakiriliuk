@@ -1,0 +1,166 @@
+@baseUrl = http://localhost:8080
+
+GET {{baseUrl}}/api/properties
+
+###
+GET {{baseUrl}}/api/properties?type=APARTMENT&minRent=15000&maxRent=30000&sort=monthlyRent&order=DESC&limit=5&offset=0
+
+###
+GET {{baseUrl}}/api/properties/stats
+
+###
+GET {{baseUrl}}/api/properties/8000000000:01:001:0001
+
+###
+POST {{baseUrl}}/api/properties
+Content-Type: application/json
+
+{
+  "cadastralNumber": "8000000000:01:001:0099",
+  "address": "вул. Інститутська, 18, Київ",
+  "landlord": {
+    "taxCode": "9988776655",
+    "fullName": "Ганна Ковальчук",
+    "phone": "+380509988776"
+  },
+  "type": "APARTMENT",
+  "monthlyRent": 31000.0
+}
+
+###
+PUT {{baseUrl}}/api/properties/8000000000:01:001:0099
+Content-Type: application/json
+
+{
+  "cadastralNumber": "8000000000:01:001:0099",
+  "address": "вул. Інститутська, 18, кв. 5, Київ",
+  "landlord": {
+    "taxCode": "9988776655",
+    "fullName": "Ганна Ковальчук",
+    "phone": "+380509988776"
+  },
+  "type": "APARTMENT",
+  "monthlyRent": 33000.0
+}
+
+###
+DELETE {{baseUrl}}/api/properties/8000000000:01:001:0099
+
+###
+GET {{baseUrl}}/api/contracts
+
+###
+GET {{baseUrl}}/api/contracts?status=ACTIVE&minDeposit=20000&sort=depositAmount&order=DESC&limit=5&offset=0
+
+###
+GET {{baseUrl}}/api/contracts/stats
+
+###
+GET {{baseUrl}}/api/contracts/CNT-001
+
+###
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "contractNumber": "CNT-099",
+  "property": {
+    "cadastralNumber": "8000000000:01:001:0001",
+    "address": "вул. Хрещатик, 10, Київ",
+    "landlord": {
+      "taxCode": "1234567890",
+      "fullName": "Іван Петренко",
+      "phone": "+380501112233"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 18000.0
+  },
+  "tenantName": "ТОВ Омега",
+  "startDate": "2025-05-01",
+  "endDate": "2026-11-02",
+  "depositAmount": 18000.0,
+  "status": "ACTIVE"
+}
+
+###
+PUT {{baseUrl}}/api/contracts/CNT-099
+Content-Type: application/json
+
+{
+  "contractNumber": "CNT-099",
+  "property": {
+    "cadastralNumber": "8000000000:01:001:0001",
+    "address": "вул. Хрещатик, 10, Київ",
+    "landlord": {
+      "taxCode": "1234567890",
+      "fullName": "Іван Петренко",
+      "phone": "+380501112233"
+    },
+    "type": "APARTMENT",
+    "monthlyRent": 18000.0
+  },
+  "tenantName": "ТОВ Омега Оновлений",
+  "startDate": "2025-05-01",
+  "endDate": "2026-12-01",
+  "depositAmount": 20000.0,
+  "status": "ACTIVE"
+}
+
+###
+DELETE {{baseUrl}}/api/contracts/CNT-099
+
+###
+POST {{baseUrl}}/api/properties
+Content-Type: application/json
+
+{
+  "cadastralNumber": "BAD",
+  "address": "Київ",
+  "landlord": {
+    "taxCode": "123",
+    "fullName": "А",
+    "phone": "050"
+  },
+  "type": "APARTMENT",
+  "monthlyRent": -100.0
+}
+
+###
+POST {{baseUrl}}/api/properties
+Content-Type: application/json
+
+{ "cadastralNumber": "broken_json
+
+###
+GET {{baseUrl}}/api/properties?unknownParam=123
+
+###
+GET {{baseUrl}}/api/properties/9999999999:99:999:9999
+
+###
+PATCH {{baseUrl}}/api/properties/8000000000:01:001:0001
+Content-Type: application/json
+
+{}
+
+###
+POST {{baseUrl}}/api/properties
+Content-Type: application/json
+
+{
+  "cadastralNumber": "8000000000:01:001:0001",
+  "address": "вул. Хрещатик, 10, Київ",
+  "landlord": {
+    "taxCode": "1234567890",
+    "fullName": "Іван Петренко",
+    "phone": "+380501112233"
+  },
+  "type": "APARTMENT",
+  "monthlyRent": 18000.0
+}
+
+###
+POST {{baseUrl}}/api/properties
+Content-Type: text/plain
+
+plain text body

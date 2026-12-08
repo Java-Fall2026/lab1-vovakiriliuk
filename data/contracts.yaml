@@ -1,0 +1,255 @@
+- contractNumber: "CNT-001"
+  property:
+    cadastralNumber: "8000000000:01:001:0001"
+    address: "вул. Хрещатик, 10, Київ"
+    landlord:
+      taxCode: "1234567890"
+      fullName: "Іван Петренко"
+      phone: "+380501112233"
+    type: "APARTMENT"
+    monthlyRent: 18000.0
+  tenantName: "ТОВ Альфа"
+  startDate: "2025-01-10"
+  endDate: "2026-11-02"
+  depositAmount: 18000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-002"
+  property:
+    cadastralNumber: "8000000000:01:001:0002"
+    address: "пр. Перемоги, 45, Київ"
+    landlord:
+      taxCode: "2345678901"
+      fullName: "Олена Коваленко"
+      phone: "+380672223344"
+    type: "APARTMENT"
+    monthlyRent: 22000.0
+  tenantName: "Василь Гриценко"
+  startDate: "2025-02-01"
+  endDate: "2026-02-01"
+  depositAmount: 22000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-003"
+  property:
+    cadastralNumber: "8000000000:01:001:0003"
+    address: "вул. Сагайдачного, 12, Київ"
+    landlord:
+      taxCode: "3456789012"
+      fullName: "Тарас Мельник"
+      phone: "+380933334455"
+    type: "COMMERCIAL"
+    monthlyRent: 45000.0
+  tenantName: "ПП Бета Консалт"
+  startDate: "2025-06-01"
+  endDate: "2025-05-01"
+  depositAmount: 45000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-004"
+  property:
+    cadastralNumber: "8000000000:01:001:0004"
+    address: "вул. Саксаганського, 33, Київ"
+    landlord:
+      taxCode: "5678901234"
+      fullName: "Олег Шевченко"
+      phone: "+380955556677"
+    type: "HOUSE"
+    monthlyRent: 35000.0
+  tenantName: "   "
+  startDate: "2025-03-01"
+  endDate: "2026-03-01"
+  depositAmount: 35000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-005"
+  property:
+    cadastralNumber: "8000000000:01:001:0005"
+    address: "вул. Антоновича, 72, Київ"
+    landlord:
+      taxCode: "6789012345"
+      fullName: "Наталія Ткаченко"
+      phone: "+380996667788"
+    type: "GARAGE"
+    monthlyRent: 4500.0
+  tenantName: "Ігор Мороз"
+  startDate: "2025-04-01"
+  endDate: "2026-04-01"
+  depositAmount: 0.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-006"
+  property:
+    cadastralNumber: "8000000000:01:001:0007"
+    address: "бул. Тараса Шевченка, 20, Київ"
+    landlord:
+      taxCode: "8901234567"
+      fullName: "Світлана Савченко"
+      phone: "+380678889900"
+    type: "COMMERCIAL"
+    monthlyRent: 52000.0
+  tenantName: "ТОВ Гамма"
+  startDate: "2025-05-01"
+  endDate: "2026-05-01"
+  depositAmount: 52000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-007"
+  property:
+    cadastralNumber: "8000000000:01:001:0008"
+    address: "вул. Велика Васильківська, 88, Київ"
+    landlord:
+      taxCode: "9012345678"
+      fullName: "Віктор Лисенко"
+      phone: "+380939990011"
+    type: "APARTMENT"
+    monthlyRent: 24000.0
+  tenantName: "Катерина Дуб"
+  startDate: "2024-06-01"
+  endDate: "2025-06-01"
+  depositAmount: 24000.0
+  status: "EXPIRED"
+
+- contractNumber: "CNT-008"
+  property:
+    cadastralNumber: "8000000000:01:001:0010"
+    address: "вул. Софіївська, 14, Київ"
+    landlord:
+      taxCode: "1122334455"
+      fullName: "Дмитро Поліщук"
+      phone: "+380501231234"
+    type: "HOUSE"
+    monthlyRent: 42000.0
+  tenantName: "Роман Величко"
+  startDate: "2024-07-15"
+  endDate: "2025-07-15"
+  depositAmount: 42000.0
+  status: "TERMINATED"
+
+- contractNumber: "CNT-009"
+  property:
+    cadastralNumber: "8000000000:01:001:0011"
+    address: "вул. Рейтарська, 9, Київ"
+    landlord:
+      taxCode: "2233445566"
+      fullName: "Юлія Романюк"
+      phone: "+380672342345"
+    type: "COMMERCIAL"
+    monthlyRent: 38000.0
+  tenantName: "ФОП Козак"
+  startDate: "2025-08-01"
+  endDate: "2026-08-01"
+  depositAmount: 38000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-010"
+  property:
+    cadastralNumber: "8000000000:01:001:0012"
+    address: "вул. Ярославів Вал, 17, Київ"
+    landlord:
+      taxCode: "3344556677"
+      fullName: "Максим Сидоренко"
+      phone: "+380933453456"
+    type: "APARTMENT"
+    monthlyRent: 27000.0
+  tenantName: "Анна Захарова"
+  startDate: "2025-09-01"
+  endDate: "2026-09-01"
+  depositAmount: 27000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-011"
+  property:
+    cadastralNumber: "8000000000:01:001:0013"
+    address: "вул. Прорізна, 22, Київ"
+    landlord:
+      taxCode: "4455667788"
+      fullName: "Оксана Павленко"
+      phone: "+380664564567"
+    type: "GARAGE"
+    monthlyRent: 5200.0
+  tenantName: "Сергій Білоус"
+  startDate: "2025-09-15"
+  endDate: "2026-09-15"
+  depositAmount: 5200.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-012"
+  property:
+    cadastralNumber: "8000000000:01:001:0014"
+    address: "вул. Пушкінська, 31, Київ"
+    landlord:
+      taxCode: "5566778899"
+      fullName: "Богдан Марченко"
+      phone: "+380955675678"
+    type: "HOUSE"
+    monthlyRent: 39000.0
+  tenantName: "Марина Демчук"
+  startDate: "2025-10-01"
+  endDate: "2026-10-01"
+  depositAmount: 39000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-013"
+  property:
+    cadastralNumber: "8000000000:01:001:0001"
+    address: "вул. Хрещатик, 10, Київ"
+    landlord:
+      taxCode: "1234567890"
+      fullName: "Іван Петренко"
+      phone: "+380501112233"
+    type: "APARTMENT"
+    monthlyRent: 18000.0
+  tenantName: "Олексій Тищенко"
+  startDate: "2025-10-15"
+  endDate: "2026-10-15"
+  depositAmount: 18000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-014"
+  property:
+    cadastralNumber: "8000000000:01:001:0002"
+    address: "пр. Перемоги, 45, Київ"
+    landlord:
+      taxCode: "2345678901"
+      fullName: "Олена Коваленко"
+      phone: "+380672223344"
+    type: "APARTMENT"
+    monthlyRent: 22000.0
+  tenantName: "Юрій Остапенко"
+  startDate: "2025-11-01"
+  endDate: "2026-11-01"
+  depositAmount: 22000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-015"
+  property:
+    cadastralNumber: "8000000000:01:001:0004"
+    address: "вул. Саксаганського, 33, Київ"
+    landlord:
+      taxCode: "5678901234"
+      fullName: "Олег Шевченко"
+      phone: "+380955556677"
+    type: "HOUSE"
+    monthlyRent: 35000.0
+  tenantName: "Людмила Вороніна"
+  startDate: "2025-11-10"
+  endDate: "2026-11-10"
+  depositAmount: 35000.0
+  status: "ACTIVE"
+
+- contractNumber: "CNT-001"
+  property:
+    cadastralNumber: "8000000000:01:001:0001"
+    address: "вул. Хрещатик, 10, Київ"
+    landlord:
+      taxCode: "1234567890"
+      fullName: "Іван Петренко"
+      phone: "+380501112233"
+    type: "APARTMENT"
+    monthlyRent: 18000.0
+  tenantName: "ТОВ Альфа Дублікат"
+  startDate: "2025-01-10"
+  endDate: "2026-11-02"
+  depositAmount: 18000.0
+  status: "ACTIVE"

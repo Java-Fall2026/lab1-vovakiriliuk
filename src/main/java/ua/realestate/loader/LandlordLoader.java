@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ua.realestate.exception.InvalidDataException;
 import ua.realestate.model.Landlord;
+import ua.realestate.util.RealEstateUtils;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -27,6 +28,9 @@ public class LandlordLoader {
             if (parts.length > 3) {
                 throw new IllegalArgumentException("expected 3 columns but found " + parts.length);
             }
+            RealEstateUtils.validateNotBlank(parts[0], "taxCode");
+            RealEstateUtils.validateNotBlank(parts[1], "fullName");
+            RealEstateUtils.validateNotBlank(parts[2], "phone");
             return new Landlord(parts[0], parts[1], parts[2]);
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
             throw new InvalidDataException("Line " + lineNumber + ": " + e.getMessage(), e);
